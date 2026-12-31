@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>HISHH Creative Studio | Customer App</title>
+  <style>
+    :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f4f6fa}
+    *{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}
+    .wrap{max-width:980px;margin:auto;padding:24px 16px 48px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+    .brand{font-weight:850;letter-spacing:.13em;font-size:18px}.sub{font-size:12px;color:#687386;margin-top:4px}
+    .panel{background:#fff;border:1px solid #e5e9f0;border-radius:18px;padding:20px;box-shadow:0 8px 28px #1b294012}
+    h1{font-size:25px;margin:0 0 6px}h2{font-size:18px;margin:0 0 16px}
+    .muted{color:#6b7280;font-size:13px}.hidden{display:none!important}
+    .field{display:grid;gap:6px;margin:12px 0}
+    label{font-size:13px;font-weight:650;color:#4b5563}
+    input,textarea,select{width:100%;padding:12px;border:1px solid #d8deea;border-radius:10px;background:#fff;color:#172033}
+    textarea{min-height:72px;resize:vertical}
+    button{border:0;border-radius:10px;padding:11px 15px;background:#182235;color:#fff;font-weight:650;cursor:pointer}
+    button.secondary{background:#eef1f6;color:#263247}button.danger{background:#fff0f0;color:#a52828}
+    button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+    .stat{background:#fff;border:1px solid #e5e9f0;border-radius:14px;padding:15px}.stat small{color:#6b7280}.stat strong{display:block;font-size:22px;margin-top:7px}
+    .toolbar{display:flex;gap:10px;align-items:center;margin:16px 0}.toolbar input{flex:1}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf0f4;font-size:13px}th{color:#687386;font-weight:700}
+    .pill{display:inline-block;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:750}.paid{background:#e9f8ef;color:#137443}.pending{background:#fff5df;color:#986000}
+    .empty{text-align:center;padding:28px;color:#7b8493}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    .full{grid-column:1/-1}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    @media(max-width:650px){.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.wrap{padding:16px 12px 36px}}
+    .auth{max-width:380px;margin:40px auto}.auth button{width:100%;margin-top:8px}
+    .error{color:#a52828;font-size:13px;min-height:18px}
+    #printHead{display:none}
+    @media print{
+      @page{size:A4;margin:12mm}
+      body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .wrap{max-width:none;margin:0;padding:0}
+      .wrap>:not(#appView),#appView>:not(#printHead):not(#listPanel),.toolbar,th:last-child,td:last-child{display:none!important}
+      #printHead{display:block}
+      #listPanel{border:0;box-shadow:none;padding:0;margin-top:12px!important}
+      .table-wrap{overflow:visible}table{min-width:0}
+      tr{break-inside:avoid}td{overflow-wrap:anywhere}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="brand">HISHH CREATIVE STUDIO</div><div class="sub">Customer management</div></div>
+    <button id="logoutBtn" type="button" class="secondary hidden">Log out</button>
+
+  </header>
+
+  <section id="authView" class="panel auth">
+    <h1>Log in</h1>
+    <form id="authForm">
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" required autocomplete="username"></div>
+      <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" required autocomplete="current-password"></div>
+      <div id="authError" class="error" role="alert"></div>
+      <button id="authBtn" type="submit">Log in</button>
+    </form>
+  </section>
+
+  <main id="appView" class="hidden">
+    <div class="topline"><div><h1>Customer Dashboard</h1><div class="muted">Your customer records, saved online</div></div><button id="addBtn">+ Add customer</button></div>
+    <section class="stats">
+      <div class="stat"><small>Customers</small><strong id="totalCustomers">0</strong></div>
+      <div class="stat"><small>Total amount</small><strong id="totalAmount">₹0</strong></div>
+      <div class="stat"><small>Paid</small><strong id="paidAmount">₹0</strong></div>
+      <div class="stat"><small>Pending</small><strong id="pendingAmount">₹0</strong></div>
+    </section>
+
+    <section id="editor" class="panel hidden">
+      <h2 id="formTitle">Add customer</h2>
+      <div id="formMessage"></div>
+      <form id="customerForm">
+        <input id="customerId" type="hidden">
+        <div class="formgrid">
+          <div class="field"><label for="customerName">Customer name *</label><input id="customerName" required maxlength="120"></div>
+          <div class="field"><label for="customerPhone">Phone</label><input id="customerPhone" type="tel" maxlength="40"></div>
+          <div class="field full"><label for="customerAddress">Address</label><textarea id="customerAddress" maxlength="1000"></textarea></div>
+          <div class="field"><label for="customerAmount">Amount (₹)</label><input id="customerAmount" type="number" min="0" step="0.01" value="0"></div>
+          <div class="field"><label for="paymentStatus">Payment status</label><select id="paymentStatus"><option value="Pending">Pending</option><option value="Paid">Paid</option></select></div>
+        </div>
+        <div class="actions"><button id="saveBtn" type="submit">Save customer</button><button id="cancelBtn" type="button" class="secondary">Cancel</button></div>
+      </form>
+    </section>
+
+    <div id="printHead"><h2>HISHH Creative Studio – Customer report</h2><p id="printInfo"></p></div>
+    <section id="listPanel" class="panel" style="margin-top:16px">
+      <div class="toolbar"><input id="search" placeholder="Search name, phone or address…"><span id="recordCount" class="muted"></span><button id="pdfBtn" type="button" class="secondary">Export PDF</button></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Customer</th><th>Phone</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody id="customerRows"></tbody></table>
+      </div>
+      <div id="emptyState" class="empty">No customers yet. Tap “Add customer” to create the first record.</div>
+    </section>
+  </main>
+  <p class="muted" style="text-align:center;margin-top:22px">HISHH Creative Studio · Private customer workspace</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+  // Publishable key only. Never put a secret or service_role key in this file.
+  const SUPABASE_URL = "https://zbzghhhnfuvlksnjlero.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_nn4v8yZEMSw2rEV7z7VRFA_rCtuBCPu";
+  const OLD_KEY = "hishh_customer_records_v1";
+  const $ = (id) => document.getElementById(id);
+  const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+  let customers = [], loggedIn = false;
+
+  const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(n)||0);
+
+  async function loadCustomers() {
+    const all = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db.from("customers").select("*").order("created_at", {ascending:false}).range(from, from + 999);
+      if (error) return alert("Could not load customers: " + error.message);
+      all.push(...data);
+      if (data.length < 1000) break;
+    }
+    if (!loggedIn) return;
+    customers = all; render();
+  }
+
+  // Moves records saved by the old version on this device into Supabase, once.
+  async function importOldRecords() {
+    let old = [];
+    try { old = JSON.parse(localStorage.getItem(OLD_KEY)) || []; } catch {}
+    if (!old.length || !confirm(old.length + " old records found on this device. Upload them to your account?")) return;
+    const { error } = await db.from("customers").insert(old.map(c => ({name:c.name, phone:c.phone, address:c.address, amount:c.amount || 0, payment_status:c.payment_status || "Pending"})));
+    if (error) return alert("Upload failed: " + error.message);
+    localStorage.removeItem(OLD_KEY);
+  }
+
+  function render() {
+    const q = $("search").value.trim().toLowerCase();
+    const filtered = customers.filter(c => [c.name,c.phone,c.address].some(v => String(v||"").toLowerCase().includes(q)));
+    $("totalCustomers").textContent = customers.length;
+    $("totalAmount").textContent = money(customers.reduce((s,c)=>s+Number(c.amount||0),0));
+    $("paidAmount").textContent = money(customers.filter(c=>c.payment_status==="Paid").reduce((s,c)=>s+Number(c.amount||0),0));
+    $("pendingAmount").textContent = money(customers.filter(c=>c.payment_status!=="Paid").reduce((s,c)=>s+Number(c.amount||0),0));
+    $("recordCount").textContent = `${filtered.length} shown`;
+    $("emptyState").classList.toggle("hidden",filtered.length>0);
+    $("customerRows").innerHTML = filtered.map(c => `<tr>
+      <td><strong>${escapeHtml(c.name)}</strong><br><span class="muted">${escapeHtml(c.address||"")}</span></td>
+      <td>${escapeHtml(c.phone||"—")}</td><td>${money(c.amount)}</td>
+      <td><span class="pill ${c.payment_status==="Paid"?"paid":"pending"}">${escapeHtml(c.payment_status||"Pending")}</span></td>
+      <td><button class="secondary" data-edit="${c.id}">Edit</button> <button class="danger" data-delete="${c.id}">Delete</button></td>
+    </tr>`).join("");
+  }
+  // PDF export uses the browser's print dialog, so ₹ and Malayalam text come out correctly.
+  const shownCustomers = () => {
+    const q = $("search").value.trim().toLowerCase();
+    return customers.filter(c => [c.name,c.phone,c.address].some(v => String(v||"").toLowerCase().includes(q)));
+  };
+  window.addEventListener("beforeprint", () => {
+    const list = shownCustomers();
+    const sum = rows => money(rows.reduce((t,c)=>t+Number(c.amount||0),0));
+    $("printInfo").textContent = `${new Date().toLocaleDateString("en-IN")} | Customers: ${list.length} | Total: ${sum(list)} | Paid: ${sum(list.filter(c=>c.payment_status==="Paid"))} | Pending: ${sum(list.filter(c=>c.payment_status!=="Paid"))}`;
+  });
+  $("pdfBtn").onclick = () => {
+    if (!shownCustomers().length) return alert("No customers to export.");
+    const title = document.title;
+    document.title = "HISHH-customers-" + new Date().toLocaleDateString("en-CA"); // suggested file name
+    window.addEventListener("afterprint", () => document.title = title, {once:true});
+    window.print();
+  };
+  function openEditor(c) {
+    $("customerForm").reset(); $("customerId").value = c?.id || "";
+    $("formTitle").textContent = c ? "Edit customer" : "Add customer";
+    $("customerName").value = c?.name || ""; $("customerPhone").value = c?.phone || "";
+    $("customerAddress").value = c?.address || ""; $("customerAmount").value = c?.amount ?? 0;
+    $("paymentStatus").value = c?.payment_status || "Pending";
+    $("editor").classList.remove("hidden"); $("editor").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("addBtn").onclick = () => openEditor(null);
+  $("cancelBtn").onclick = () => $("editor").classList.add("hidden");
+  $("search").oninput = render;
+  $("customerRows").onclick = async e => {
+    const edit = e.target.closest("[data-edit]")?.dataset.edit;
+    const del = e.target.closest("[data-delete]")?.dataset.delete;
+    if (edit) openEditor(customers.find(c => c.id === edit));
+    if (del && confirm("Delete this customer record?")) {
+      const { error } = await db.from("customers").delete().eq("id", del);
+      if (error) return alert("Could not delete: " + error.message);
+      await loadCustomers();
+    }
+  };
+  $("customerForm").onsubmit = async e => {
+    e.preventDefault();
+    const id = $("customerId").value;
+    const row = {name:$("customerName").value.trim(), phone:$("customerPhone").value.trim(), address:$("customerAddress").value.trim(), amount:Number($("customerAmount").value || 0), payment_status:$("paymentStatus").value};
+    if (!row.name) return alert("Customer name is required.");
+    $("saveBtn").disabled = true;
+    const { error } = id ? await db.from("customers").update(row).eq("id", id) : await db.from("customers").insert(row);
+    $("saveBtn").disabled = false;
+    if (error) return alert("Could not save: " + error.message);
+    $("editor").classList.add("hidden");
+    await loadCustomers();
+  };
+
+  async function setSession(session) {
+    if (!!session === loggedIn) return;
+    loggedIn = !!session;
+    $("authView").classList.toggle("hidden", loggedIn);
+    $("appView").classList.toggle("hidden", !loggedIn);
+    $("logoutBtn").classList.toggle("hidden", !loggedIn);
+    if (loggedIn) { await importOldRecords(); await loadCustomers(); }
+    else { customers = []; $("authForm").reset(); $("search").value = ""; $("editor").classList.add("hidden"); $("customerForm").reset(); render(); }
+  }
+
+  $("authForm").onsubmit = async e => {
+    e.preventDefault();
+    if (!db) return $("authError").textContent = "Could not connect. Check your internet and reload.";
+    $("authError").textContent = ""; $("authBtn").disabled = true;
+    const { error } = await db.auth.signInWithPassword({email:$("authEmail").value.trim(), password:$("authPass").value});
+    $("authBtn").disabled = false;
+    if (error) $("authError").textContent = error.message;
+  };
+  $("logoutBtn").onclick = () => db.auth.signOut();
+  // setTimeout avoids calling Supabase from inside its own auth callback
+  if (db) db.auth.onAuthStateChange((_event, session) => setTimeout(() => setSession(session), 0));
+  else $("authError").textContent = "Could not connect. Check your internet and reload.";
+</script>
+</body>
+</html>
